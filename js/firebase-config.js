@@ -33,9 +33,18 @@ export const firebaseConfig = {
 };
 
 // ============================================================
-// （任意）Web プッシュ通知用の VAPID 公開鍵
+// Web プッシュ通知用の VAPID 公開鍵
 // ============================================================
-// アプリを閉じている時にも通知を届ける「フェーズ2」で使います。
-// 今は空のままで大丈夫です。空の場合、通知は
-// 「アプリを開いている（タブが裏にある）時」だけ届きます。
-export const VAPID_PUBLIC_KEY = "";
+// アプリを閉じている時にも通知を届けるための鍵です（公開して問題ありません）。
+// 対応する秘密鍵は送信係（Cloudflare Worker）のシークレットに入っています。
+export const VAPID_PUBLIC_KEY =
+  "BONSBcTeVOXuJ13hDC0dkUsAkXCTYVIX6xvOoZbX9kaNGnWcSCwgQbvdWSTTpjiMqDZN1kCOdLYEHNsYR5UaYm0";
+
+// ============================================================
+// プッシュ通知の送信係（Cloudflare Worker）の URL
+// ============================================================
+// ★ Cloudflare に送信係をデプロイしたら、その URL
+//   （https://〜.workers.dev）をここに入れてください。
+//   プレースホルダの間は、閉じている時の通知だけが無効になります
+//   （アプリを開いている間の通知は今まで通り動きます）。
+export const PUSH_WORKER_URL = "https://mita-push.nanasi7c.workers.dev";

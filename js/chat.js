@@ -36,6 +36,7 @@ import {
   resolveSpeaker,
 } from "./tags.js";
 import { partnerUidOf, roomDisplayTitle } from "./data.js";
+import { requestPartnerPush, syncPushSubscription } from "./push.js";
 
 export function renderChat(root, user, roomId) {
   const cleanups = [];
@@ -159,6 +160,14 @@ export function renderChat(root, user, roomId) {
       localStorage.removeItem(draftKey);
       autoGrow();
       textarea.focus();
+      // 相手がアプリを閉じていても届くよう、送信係に通知を依頼する
+      // （結果は待たない。失敗しても送信自体には影響しない）
+      requestPartnerPush(
+        user,
+        roomId,
+        myMember().characterName || room?.title || "mita",
+        stripTagsForPreview(rawText, 60)
+      );
     } catch (e) {
       console.error(e);
       toast("送信に失敗しました。通信環境を確認してください。");
@@ -451,6 +460,8 @@ export function renderChat(root, user, roomId) {
       members = new Map(snap.docs.map((d) => [d.id, d.data()]));
       renderHeaderAndBanners();
       renderMessages();
+      // 通知オンなのに購読情報が無い/変わっていたら静かに直す
+      syncPushSubscription(roomId, user, members.get(user.uid));
     })
   );
 

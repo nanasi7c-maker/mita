@@ -106,9 +106,11 @@ Google ログインを GitHub Pages 上で使うために必要です。
 
 - **iPhone の場合**: Safari の共有ボタンから「ホーム画面に追加」し、
   そのアイコンから開いた場合だけ通知を受け取れます（Apple の仕様です）。
-- 現在の通知は「アプリを開いている（タブが裏にある）時」に届くものです。
-  アプリを完全に閉じている時にも届く通知は、今後のフェーズ2で対応予定です
-  （サーバー側の送信の仕組みが別途必要です）。
+- アプリを完全に閉じている時にも、Web Push で通知が届きます。
+  送信は Cloudflare Worker（無料枠）の小さなプログラムが担当します。
+  セットアップ手順は別フォルダ `mita-push/SETUP.md` を見てください。
+  Worker の URL を `js/firebase-config.js` の `PUSH_WORKER_URL` に入れるまでは、
+  閉じている時の通知だけが無効です（開いている間の通知は動きます）。
 
 ---
 
@@ -123,6 +125,7 @@ js/rooms.js           部屋一覧・作成・参加
 js/chat.js            チャット画面
 js/settings.js        部屋の設定画面
 js/data.js            部屋まわりのデータ処理
+js/push.js            プッシュ通知の購読管理・送信依頼
 js/tags.js            書式（@: / @名前: / *…*）のパーサ
 js/util.js            共通部品
 js/firebase-init.js   Firebase 初期化

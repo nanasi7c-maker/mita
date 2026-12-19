@@ -1,9 +1,9 @@
 // mita サービスワーカー
 // - アプリ本体（HTML/CSS/JS/アイコン）をキャッシュして、ホーム画面から
 //   アプリのように起動できるようにする
-// - プッシュ通知の受信口（フェーズ2でサーバー側から送る時に使う）
+// - プッシュ通知の受信口（送信係 Worker から送られてくる）
 
-const CACHE_NAME = "mita-shell-v4";
+const CACHE_NAME = "mita-shell-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -14,6 +14,7 @@ const APP_SHELL = [
   "./js/auth.js",
   "./js/chat.js",
   "./js/data.js",
+  "./js/push.js",
   "./js/firebase-config.js",
   "./js/firebase-init.js",
   "./js/rooms.js",
@@ -70,7 +71,7 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// フェーズ2: サーバーから送られたプッシュ通知を表示する
+// 送信係 Worker から送られたプッシュ通知を表示する
 // ペイロード想定: { "title": "キャラ名", "body": "発言プレビュー", "url": "./#/room/xxxx" }
 self.addEventListener("push", (event) => {
   let data = {};
@@ -104,8 +105,10 @@ self.addEventListener("notificationclick", (event) => {
           if (client.url === targetUrl && "focus" in client) return client.focus();
         }
         if (clients.length > 0 && "focus" in clients[0]) {
-          clients[0].navigate(targetUrl);
-          return clients[0].focus();
+          return clients[0]
+            .navigate(targetUrl)
+            .catch(() => {})
+            .then(() => clients[0].focus());
         }
         return self.clients.openWindow(targetUrl);
       })

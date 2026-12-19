@@ -9,10 +9,13 @@ import {
   doc,
   onSnapshot,
   updateDoc,
-  setDoc,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { db } from "./firebase-init.js";
-import { VAPID_PUBLIC_KEY } from "./firebase-config.js";
+import {
+  pushSupported,
+  enablePushForRoom,
+  disablePushForRoom,
+} from "./push.js";
 import {
   el,
   toast,
@@ -289,29 +292,37 @@ export function renderRoomSettings(root, user, roomId) {
 
   async function onNotifyToggle(enabled) {
     if (enabled) {
-      if (!("Notification" in window)) {
-        toast("このブラウザは通知に対応していません");
+      if (!("Notification" in window) || !pushSupported()) {
+        toast(
+          "この開き方では通知を受け取れません。iPhone の場合はホーム画面に追加したアイコンから開いてください。"
+        );
         notifyToggle.checked = false;
         return;
       }
       // 許可リクエストはユーザー操作（タップ）の流れの中で行う
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
-        toast("通知が許可されませんでした。ブラウザの設定を確認してください。");
+        toast("通知が許可されませんでした。ブラウザや端末の設定を確認してください。");
         notifyToggle.checked = false;
         return;
       }
-      await storePushSubscriptionIfPossible(user);
+      try {
+        await enablePushForRoom(roomId, user);
+        toast("この部屋の通知をオンにしました");
+      } catch (e) {
+        console.error(e);
+        toast("通知の登録に失敗しました。通信環境を確認して、もう一度お試しください。");
+        notifyToggle.checked = false;
+      }
+      return;
     }
     try {
-      await updateDoc(doc(db, "rooms", roomId, "members", user.uid), {
-        notify: enabled,
-      });
-      toast(enabled ? "この部屋の通知をオンにしました" : "この部屋の通知をオフにしました");
+      await disablePushForRoom(roomId, user);
+      toast("この部屋の通知をオフにしました");
     } catch (e) {
       console.error(e);
       toast("通知設定の保存に失敗しました");
-      notifyToggle.checked = !enabled;
+      notifyToggle.checked = true;
     }
   }
 
@@ -337,38 +348,3 @@ export function renderRoomSettings(root, user, roomId) {
   return () => cleanups.forEach((fn) => fn());
 }
 
-/**
- * フェーズ2（アプリを閉じている時のプッシュ通知）に備えて、
- * VAPID 公開鍵が設定されていれば購読情報を保存しておく。
- * 鍵が未設定の間は何もしない。
- */
-async function storePushSubscriptionIfPossible(user) {
-  if (!VAPID_PUBLIC_KEY) return;
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
-  try {
-    const registration = await navigator.serviceWorker.ready;
-    let subscription = await registration.pushManager.getSubscription();
-    if (!subscription) {
-      subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-      });
-    }
-    await setDoc(
-      doc(db, "users", user.uid),
-      { pushSubscription: JSON.stringify(subscription.toJSON()) },
-      { merge: true }
-    );
-  } catch (e) {
-    console.warn("push subscription failed", e);
-  }
-}
-
-function urlBase64ToUint8Array(base64String) {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const raw = atob(base64);
-  const output = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) output[i] = raw.charCodeAt(i);
-  return output;
-}

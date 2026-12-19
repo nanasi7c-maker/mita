@@ -43,6 +43,7 @@
   - Cloud Firestore（リアルタイム同期）
   - Firebase Storage は有料プラン必須のため使わない。
     アイコン画像はブラウザ側で最大256pxに圧縮し、base64 で Firestore に保存
+- プッシュ通知の送信係は Cloudflare Worker（単一ファイル、WebCrypto のみ）
 - PWA 対応（manifest + サービスワーカー）。ホーム画面に追加できる
   - iPhone の通知はホーム画面追加が条件（Apple の仕様）
 
@@ -51,7 +52,6 @@
 ```
 users/{uid}
   displayName, createdAt
-  pushSubscription（フェーズ2用・任意）
 
 rooms/{roomId}
   title, description, setting
@@ -67,6 +67,7 @@ roomCodes/{code}
 rooms/{roomId}/members/{uid}
   characterName, profile, icon（base64 data URL or null）
   notify（bool）, joinedAt
+  pushSubscription（Web Push 購読情報の JSON 文字列、通知オン時のみ）
 
 rooms/{roomId}/messages/{msgId}
   senderUid, rawText（書式タグ入りの生テキスト）
@@ -83,11 +84,11 @@ rooms/{roomId}/messages/{msgId}
 
 ## 既知の制限・フェーズ2候補
 
-- **閉じている時のプッシュ通知**: 現在はアプリを開いている（タブが裏にある）時のみ。
-  完全に閉じた状態への通知には、サーバー側の送信の仕組みが必要
-  （Cloud Functions は有料プラン必須のため、代替の送信手段を検討する）。
-  受信側（サービスワーカーの push ハンドラ）と購読情報の保存口は用意済み。
-  `js/firebase-config.js` の `VAPID_PUBLIC_KEY` に鍵を入れると購読が始まる。
+- **閉じている時のプッシュ通知**: 実装済み（フェーズ2）。
+  標準 Web Push（RFC 8291/8292）＋ Cloudflare Worker（無料枠）が送信係。
+  発言送信後、アプリが Worker に依頼し、Worker が Firebase ID トークンを検証して
+  部屋メンバーを確認してから相手へ送る。Worker のコードと手順は `mita-push/` 参照。
+  `js/firebase-config.js` の `PUSH_WORKER_URL` 設定前は閉じている時の通知のみ無効。
 - **発言の読み込み**: 直近300件を表示。それより古いログの遡り読み込みは未実装。
 - **部屋の削除・相手の退出**: 未実装（仕様として当面不要）。
 - **アカウント連携**: Google とメールで別々に登録すると別アカウントになる。
