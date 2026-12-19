@@ -1,0 +1,115 @@
+rules_version = '2';
+
+// ============================================================
+// mita の Firestore セキュリティルール
+//
+// 方針:
+// - ログインしていない人は何もできない
+// - 部屋の中身（部屋情報・キャラ情報・発言）は、その部屋の2人だけが見られる
+// - ルームコードは「参加のため」だけに使う。コード自体に秘密の情報は入っていない
+// - 部屋が2人で埋まったら、コードではもう入れない
+// - 発言の編集・削除は書いた本人だけ
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // その部屋のメンバーかどうか（部屋ドキュメントを読んで判定）
+    function isMember(roomId) {
+      return signedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.members;
+    }
+
+    // ---------- ユーザー ----------
+    match /users/{uid} {
+      // 表示名など。ログイン済みなら読める（秘密情報は入れない前提）
+      allow read: if signedIn();
+      // 自分のドキュメントだけ書ける
+      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    // ---------- ルームコード ----------
+    // コード → 部屋ID の対応表。参加手続きのためにログイン済みなら読める。
+    match /roomCodes/{code} {
+      allow read: if signedIn();
+      // 部屋作成時に memberCount: 1 で作る
+      allow create: if signedIn()
+        && request.resource.data.memberCount == 1
+        && request.resource.data.roomId is string;
+      // 参加時に 1 → 2 へ進めるだけ（これでコードは無効になる）
+      allow update: if signedIn()
+        && resource.data.memberCount == 1
+        && request.resource.data.memberCount == 2
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount']);
+      allow delete: if false;
+    }
+
+    // ---------- 部屋 ----------
+    match /rooms/{roomId} {
+      // メンバーだけが部屋情報を見られる
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+
+      // 作成時は「自分1人だけがメンバー」でなければならない
+      allow create: if signedIn()
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.createdBy == request.auth.uid;
+
+      allow update: if signedIn() && (
+        // (1) メンバーによる通常の更新（タイトル・設定・最終発言など）
+        //     メンバー構成・作成者・コードは変えられない
+        (
+          request.auth.uid in resource.data.members
+          && request.resource.data.members == resource.data.members
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.code == resource.data.code
+        )
+        ||
+        // (2) 参加: まだ1人しかいない部屋に、自分だけを追加する
+        (
+          resource.data.members.size() == 1
+          && !(request.auth.uid in resource.data.members)
+          && request.resource.data.members.size() == 2
+          && request.auth.uid in request.resource.data.members
+          && resource.data.members[0] in request.resource.data.members
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+        )
+      );
+
+      // 部屋の削除は当面なし
+      allow delete: if false;
+
+      // ---------- メンバーのキャラ情報 ----------
+      match /members/{uid} {
+        // 部屋の2人だけが見られる（相手のプロフィール表示用）
+        allow read: if isMember(roomId);
+        // 自分のキャラ情報だけ書ける
+        allow create, update: if signedIn()
+          && request.auth.uid == uid
+          && isMember(roomId);
+        allow delete: if false;
+      }
+
+      // ---------- 発言 ----------
+      match /messages/{msgId} {
+        allow read: if isMember(roomId);
+        // 自分の名前でのみ投稿できる
+        allow create: if isMember(roomId)
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.rawText is string
+          && request.resource.data.rawText.size() > 0
+          && request.resource.data.rawText.size() <= 10000;
+        // 編集・削除は書いた本人だけ。送信者は変更できない
+        allow update: if isMember(roomId)
+          && resource.data.senderUid == request.auth.uid
+          && request.resource.data.senderUid == resource.data.senderUid;
+        allow delete: if isMember(roomId)
+          && resource.data.senderUid == request.auth.uid;
+      }
+    }
+  }
+}
