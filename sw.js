@@ -3,7 +3,8 @@
 //   アプリのように起動できるようにする
 // - プッシュ通知の受信口（送信係 Worker から送られてくる）
 
-const CACHE_NAME = "mita-shell-v5";
+const CACHE_NAME = "mita-shell-v6";
+const BADGE_CACHE = "mita-badge";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -42,7 +43,9 @@ self.addEventListener("activate", (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+          keys
+            .filter((key) => key !== CACHE_NAME && key !== BADGE_CACHE)
+            .map((key) => caches.delete(key))
         )
       )
       .then(() => self.clients.claim())
@@ -71,6 +74,42 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
+// アイコンのバッジ（未読数）。iOSは自動で数えてくれないので、
+// プッシュ受信のたびに自分で増やし、アプリを開いたら消す。
+async function getBadgeCount() {
+  try {
+    const cache = await caches.open(BADGE_CACHE);
+    const res = await cache.match("./__badge_count");
+    if (!res) return 0;
+    return parseInt(await res.text(), 10) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+async function setBadgeCount(n) {
+  try {
+    const cache = await caches.open(BADGE_CACHE);
+    await cache.put("./__badge_count", new Response(String(n)));
+  } catch { /* ignore */ }
+  try {
+    if ("setAppBadge" in self.navigator) {
+      if (n > 0) await self.navigator.setAppBadge(n);
+      else await self.navigator.clearAppBadge();
+    }
+  } catch { /* ignore */ }
+}
+
+async function clearBadge() {
+  await setBadgeCount(0);
+}
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "clear-badge") {
+    event.waitUntil(clearBadge());
+  }
+});
+
 // 送信係 Worker から送られたプッシュ通知を表示する
 // ペイロード想定: { "title": "キャラ名", "body": "発言プレビュー", "url": "./#/room/xxxx" }
 self.addEventListener("push", (event) => {
@@ -88,11 +127,18 @@ self.addEventListener("push", (event) => {
     tag: data.tag || "mita-message",
     data: { url: data.url || "./" },
   };
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(
+    (async () => {
+      const count = (await getBadgeCount()) + 1;
+      await setBadgeCount(count);
+      await self.registration.showNotification(title, options);
+    })()
+  );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
+  event.waitUntil(clearBadge());
   const targetUrl = new URL(
     event.notification.data?.url || "./",
     self.registration.scope

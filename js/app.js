@@ -69,7 +69,7 @@ function renderSetupNeeded(rootEl) {
   );
 }
 
-// サービスワーカー登録（PWA / 将来のプッシュ通知用）
+// サービスワーカー登録（PWA / プッシュ通知用）
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").catch((e) => {
@@ -77,6 +77,20 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
+
+// アプリを開いたらアイコンのバッジを消す
+function clearBadge() {
+  try {
+    if ("clearAppBadge" in navigator) navigator.clearAppBadge().catch(() => {});
+  } catch { /* ignore */ }
+  if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.controller.postMessage({ type: "clear-badge" });
+  }
+}
+clearBadge();
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") clearBadge();
+});
 
 if (isConfigured) {
   handleRedirectResult();
