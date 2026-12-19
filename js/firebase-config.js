@@ -29,7 +29,7 @@ export const firebaseConfig = {
   storageBucket: "mita-ec035.firebasestorage.app",
   messagingSenderId: "673007423002",
   appId: "1:673007423002:web:9835c10bf247086ee08ba3",
-  measurementId: "G-2VFY942NFF"
+  measurementId: "G-2VFY942NFF",
 };
 
 // ============================================================

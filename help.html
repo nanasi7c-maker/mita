@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>mita の使い方</title>
+<meta name="theme-color" content="#1b1b21">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .help-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 1.2rem 1rem 3rem;
+  }
+  .help-head { text-align: center; margin: 1rem 0 2rem; }
+  .help-head img { width: 72px; height: 72px; border-radius: 18px; }
+  .help-head h1 { margin: 0.6rem 0 0.2rem; font-size: 1.6rem; }
+  .help-head p { margin: 0; color: var(--text-muted); }
+  .help-section { margin-bottom: 2.2rem; }
+  .help-section h2 {
+    font-size: 1.1rem;
+    margin: 0 0 0.7rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .help-section p { margin: 0.5rem 0; }
+  .help-section ol, .help-section ul { margin: 0.5rem 0; padding-left: 1.4rem; }
+  .help-section li { margin: 0.3rem 0; }
+  .help-note { color: var(--text-muted); font-size: 0.9rem; }
+  .code-block {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.8rem 1rem;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.92rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 0.6rem 0;
+  }
+  .example-label {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    margin: 0.8rem 0 0.3rem;
+  }
+  .example-box {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.9rem 0.8rem 0.4rem;
+    margin: 0.3rem 0 0.8rem;
+  }
+  table.format-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.6rem 0;
+    font-size: 0.94rem;
+  }
+  table.format-table th, table.format-table td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.format-table th { background: var(--surface); white-space: nowrap; }
+  table.format-table td code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 0.05rem 0.35rem;
+  }
+  .back-link {
+    display: inline-block;
+    margin-top: 0.5rem;
+    color: var(--accent);
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+<div class="help-wrap">
+  <div class="help-head">
+    <img src="icons/icon-192.png" alt="mita">
+    <h1>mita の使い方</h1>
+    <p>友達同士でキャラなりきりチャットができる、1対1専用の小さなアプリです。</p>
+    <a class="back-link" href="./">← mita を開く</a>
+  </div>
+
+  <section class="help-section">
+    <h2>はじめ方</h2>
+    <ol>
+      <li>mita のURLを開きます。</li>
+      <li>「Googleでログイン」か、メールアドレス＋パスワードでアカウントを作ります（パスワードは6文字以上）。</li>
+      <li>ログインできたら部屋一覧が表示されます。あとは部屋を作るか、友達からもらったルームコードで入るだけです。</li>
+    </ol>
+    <p class="help-note">Googleとメールアドレスで別々に登録すると、別アカウントとして扱われます。どちらか一方に決めて使ってください。</p>
+    <p class="help-note">ログイン情報はGoogleのFirebaseという仕組みで管理されています。パスワードを運営者が見ることはできませんし、登録されたメールアドレスを運営側で利用・閲覧することもありません。</p>
+  </section>
+
+  <section class="help-section">
+    <h2>友達の誘い方</h2>
+    <p><strong>誘う側</strong></p>
+    <ol>
+      <li>部屋一覧で「＋ 部屋を作る」を押して、部屋のタイトルなどを入れて作成します。</li>
+      <li>部屋を開くと、相手の参加待ち画面に<strong>ルームコード</strong>（6文字）が表示されます。「コードをコピー」でコピーできます。</li>
+      <li>mita のURLとルームコードを友達に渡してください。</li>
+    </ol>
+    <p><strong>誘われる側</strong></p>
+    <ol>
+      <li>URLを開いてアカウントを作り、ログインします。</li>
+      <li>部屋一覧で「コードで入る」を押して、もらったルームコードを入力します。</li>
+      <li>部屋に入れたら完了です。</li>
+    </ol>
+    <p class="help-note">部屋は2人専用です。2人揃った時点でルームコードは無効になり、3人目は入れません。1つのアカウントで部屋はいくつでも作れます。</p>
+  </section>
+
+  <section class="help-section">
+    <h2>キャラクター設定</h2>
+    <p>部屋ごとに、自分のキャラクターを設定できます。部屋の右上「設定」からどうぞ。</p>
+    <ul>
+      <li><strong>キャラ名・プロフィール・アイコン</strong>：相手にも見えます。アイコン未設定の間はシルエット表示です。</li>
+      <li><strong>部屋のタイトル・説明・世界観</strong>：2人とも編集できます。</li>
+    </ul>
+    <p class="help-note">部屋ごとに別のキャラを演じ分けられます。設定はいつでも変更できます。</p>
+  </section>
+
+  <section class="help-section">
+    <h2>発言の書式（コマンド）</h2>
+    <p>入力欄にそのまま打てば自分のキャラの吹き出しになります。行頭に記号を付けると、ナレーションや別の話者に切り替えられます。</p>
+    <table class="format-table">
+      <tr><th>書き方</th><th>意味</th></tr>
+      <tr><td>そのまま文章</td><td>自分のキャラの吹き出し</td></tr>
+      <tr><td><code>@:</code> 文章</td><td>ナレーション（吹き出しなしの地の文）</td></tr>
+      <tr><td><code>@名前:</code> 文章</td><td>その名前の話者の吹き出し（モブキャラなど）</td></tr>
+      <tr><td><code>*文章*</code></td><td>吹き出しの中の地の文（薄いイタリック表示）。入力欄の＊ボタンでも挿入できます</td></tr>
+      <tr><td>空行</td><td>そこで発言が区切られます。1回の送信で複数の発言を並べられます</td></tr>
+    </table>
+
+    <p class="example-label">入力例</p>
+    <div class="code-block">@: 雨上がりの放課後。校舎の裏で、彼女は傘を閉じた。
+
+*そっと振り返って*
+あ、来てたんだ。待たせちゃった？
+
+@店員: いらっしゃいませー</div>
+
+    <p class="example-label">表示例</p>
+    <div class="example-box">
+      <div class="narration">雨上がりの放課後。校舎の裏で、彼女は傘を閉じた。</div>
+      <div class="msg-row row-me">
+        <div class="msg-col">
+          <div class="speaker-name">自分のキャラ</div>
+          <div class="bubble bubble-me">
+            <div class="msg-line"><span class="stage-direction">そっと振り返って</span></div>
+            <div class="msg-line">あ、来てたんだ。待たせちゃった？</div>
+          </div>
+        </div>
+        <img class="avatar" src="icons/silhouette.png" alt="">
+      </div>
+      <div class="msg-row row-other">
+        <img class="avatar" src="icons/silhouette.png" alt="">
+        <div class="msg-col">
+          <div class="speaker-name">店員</div>
+          <div class="bubble bubble-other">
+            <div class="msg-line">いらっしゃいませー</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="help-note">ナレーションもモブの発言も、どちらが書いても構いません。相手のキャラ名で <code>@名前:</code> と書くこともできますが、相手のセリフは相手に任せるのがおすすめです。</p>
+  </section>
+
+  <section class="help-section">
+    <h2>編集・削除</h2>
+    <p>自分の発言の下にある「…」ボタンから、編集と削除ができます。相手の発言は変更できません。</p>
+  </section>
+
+  <section class="help-section">
+    <h2>通知</h2>
+    <p>部屋の「設定」で、相手の発言の通知をオン／オフできます（部屋ごと）。</p>
+    <ul>
+      <li><strong>iPhone</strong>：Safariの共有メニューから「ホーム画面に追加」して、そのアイコンから開いてください。ブラウザのタブのままでは通知が届きません。</li>
+      <li><strong>Android・パソコン</strong>：ブラウザの通知許可を出せば使えます。</li>
+    </ul>
+    <p class="help-note">現在、アプリを完全に閉じている時の通知は準備中です。開いている間（裏のタブを含む）は通知が届きます。</p>
+  </section>
+
+  <section class="help-section">
+    <h2>その他</h2>
+    <ul>
+      <li>既読表示・入力中表示はありません。気疲れしない仕様です。</li>
+      <li>入力途中の文章は自動で保存されます。うっかり閉じても大丈夫です。</li>
+      <li>パスワードを忘れたら、ログイン画面の「パスワードを忘れた場合」から再設定できます（メールアドレス登録の場合）。</li>
+      <li>部屋の削除機能は今のところありません。</li>
+    </ul>
+  </section>
+
+  <section class="help-section">
+    <h2>プライバシーについて</h2>
+    <p>部屋の中身は、その部屋の2人だけがアプリから読めます。第三者がルームコードなしに入ることはできません。</p>
+  </section>
+
+  <a class="back-link" href="./">← mita を開く</a>
+</div>
+</body>
+</html>

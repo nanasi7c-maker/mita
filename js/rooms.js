@@ -38,6 +38,11 @@ export function renderRoomList(root, user) {
         text: "＋ 部屋を作る",
         onclick: () => openCreateSheet(user),
       }),
+      el("a", {
+        class: "btn btn-small btn-ghost",
+        href: "help.html",
+        text: "使い方",
+      }),
       el("button", {
         class: "btn btn-small btn-ghost",
         text: "ログアウト",

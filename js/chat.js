@@ -297,14 +297,12 @@ export function renderChat(root, user, roomId) {
         renderLines(segment.text, true)
       );
       const col = el("div", { class: "msg-col" }, [
-        !isMe ? el("div", { class: "speaker-name", text: displayName }) : null,
+        el("div", { class: "speaker-name", text: displayName }),
         bubble,
       ]);
       group.append(
-        el("div", { class: `msg-row ${isMe ? "row-me" : "row-other"}` }, [
-          !isMe ? avatarImg(icon, "avatar") : null,
-          col,
-        ])
+        el("div", { class: `msg-row ${isMe ? "row-me" : "row-other"}` },
+          isMe ? [col, avatarImg(icon, "avatar")] : [avatarImg(icon, "avatar"), col])
       );
     }
 

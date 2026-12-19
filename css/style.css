@@ -166,6 +166,15 @@ textarea {
   font-size: 0.9rem;
 }
 
+a.btn,
+a.link-btn {
+  text-decoration: none;
+}
+
+a.btn {
+  color: inherit;
+}
+
 .field {
   display: block;
   margin-bottom: 0.9rem;
@@ -491,6 +500,10 @@ textarea {
   font-size: 0.78rem;
   color: var(--text-muted);
   margin: 0 0 0.15rem 0.2rem;
+}
+
+.row-me .speaker-name {
+  margin: 0 0.2rem 0.15rem 0;
 }
 
 .bubble {

@@ -197,7 +197,11 @@ export function renderLogin(root) {
         passwordInput,
         errorBox,
         submitBtn,
-        el("div", { class: "login-links" }, [toggleBtn, resetBtn]),
+        el("div", { class: "login-links" }, [
+          toggleBtn,
+          resetBtn,
+          el("a", { class: "link-btn", href: "help.html", text: "使い方" }),
+        ]),
       ]),
     ])
   );
