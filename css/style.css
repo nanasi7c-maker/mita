@@ -30,6 +30,16 @@ body {
   height: 100%;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* アプリ本体はページ自体をスクロールさせない（help.html は通常スクロール） */
+body.app-body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 body {
   background: var(--bg);
   color: var(--text);
@@ -54,6 +64,8 @@ button {
 input,
 textarea {
   font: inherit;
+  /* iPhoneで入力欄をタップした時の自動ズーム防止（16px未満だと拡大される） */
+  font-size: 16px;
   color: var(--text);
 }
 
@@ -229,14 +241,14 @@ a.btn {
 /* ---------- ログイン ---------- */
 
 .login-screen {
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow-y: auto;
   display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 1.2rem;
 }
 
 .login-card {
+  margin: auto;
   width: 100%;
   max-width: 380px;
   background: var(--bg-soft);

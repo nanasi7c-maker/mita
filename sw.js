@@ -3,7 +3,7 @@
 //   アプリのように起動できるようにする
 // - プッシュ通知の受信口（フェーズ2でサーバー側から送る時に使う）
 
-const CACHE_NAME = "mita-shell-v3";
+const CACHE_NAME = "mita-shell-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
