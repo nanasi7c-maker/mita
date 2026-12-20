@@ -3,7 +3,7 @@
 //   アプリのように起動できるようにする
 // - プッシュ通知の受信口（送信係 Worker から送られてくる）
 
-const CACHE_NAME = "mita-shell-v8";
+const CACHE_NAME = "mita-shell-v9";
 const BADGE_CACHE = "mita-badge";
 const APP_SHELL = [
   "./",

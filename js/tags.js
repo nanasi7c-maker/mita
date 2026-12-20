@@ -10,10 +10,9 @@
 //   *…*           吹き出し内の地の文（斜体・薄色で表示）
 //
 // タグは行頭にある場合だけ有効です。
-// タグで始まったセグメントは、空行が来るまで続きます。
-// 空行のあとのタグなし行は、自分のキャラの吹き出しに戻ります。
-// （地の文とセリフの間は空行で分ける、という書き方に合わせた仕様です）
-// 自分のキャラの吹き出しの中の空行は、そのまま保持されます。
+// タグで始まったセグメントは、次のタグか送信の終わりまで続きます。
+// 空行は段落の区切りとしてそのまま保持されます（話者は変わりません）。
+// 自分のキャラのセリフに戻る時は @自分のキャラ名: と書くか、送信を分けます。
 // ============================================================
 
 // 行頭タグ: @ または ＠ で始まり、30文字以内に : または ： がある
@@ -31,12 +30,10 @@ export function parseMessage(rawText) {
   const lines = text.split("\n");
   const segments = [];
   let current = null; // 現在開いているセグメント
-  let open = false; // 空行で閉じられていないか
 
   const startOwnBubble = () => {
     current = { type: "bubble", speaker: null, lines: [] };
     segments.push(current);
-    open = true;
   };
 
   for (const line of lines) {
@@ -50,25 +47,17 @@ export function parseMessage(rawText) {
         current = { type: "bubble", speaker: name, lines: [] };
       }
       segments.push(current);
-      open = true;
       if (rest !== "") current.lines.push(rest);
       continue;
     }
 
     if (line.trim() === "") {
-      if (current && open) {
-        if (current.type === "bubble" && current.speaker === null) {
-          // 自キャラ吹き出しの中の空行は保持する
-          current.lines.push("");
-        } else {
-          // ナレーション／名前付き吹き出しは空行で終了
-          open = false;
-        }
-      }
+      // 空行は段落の区切りとして保持する（話者は変わらない）
+      if (current) current.lines.push("");
       continue;
     }
 
-    if (!current || !open) startOwnBubble();
+    if (!current) startOwnBubble();
     current.lines.push(line);
   }
 
