@@ -86,30 +86,35 @@ export function parseMessage(rawText) {
 
 /**
  * 吹き出し本文を「行 → スパン配列」に分解する。
- * *…* で囲まれた部分が地の文（stage: true）になります。
+ * *…* で囲まれた部分が地の文（stage: true）、
+ * **…** で囲まれた部分が強調（bold: true）になります。
  * 閉じていない * はそのまま文字として扱います。
  * @param {string} text
- * @returns {Array<Array<{text:string, stage:boolean}>>}
+ * @returns {Array<Array<{text:string, stage:boolean, bold:boolean}>>}
  */
 export function splitStageDirections(text) {
   return String(text ?? "")
     .split("\n")
     .map((line) => {
       const spans = [];
-      const re = /\*([^*]+)\*/g;
+      const re = /\*\*([^*]+)\*\*|\*([^*]+)\*/g;
       let last = 0;
       let m;
       while ((m = re.exec(line)) !== null) {
         if (m.index > last) {
-          spans.push({ text: line.slice(last, m.index), stage: false });
+          spans.push({ text: line.slice(last, m.index), stage: false, bold: false });
         }
-        spans.push({ text: m[1], stage: true });
+        if (m[1] !== undefined) {
+          spans.push({ text: m[1], stage: false, bold: true });
+        } else {
+          spans.push({ text: m[2], stage: true, bold: false });
+        }
         last = m.index + m[0].length;
       }
       if (last < line.length) {
-        spans.push({ text: line.slice(last), stage: false });
+        spans.push({ text: line.slice(last), stage: false, bold: false });
       }
-      if (spans.length === 0) spans.push({ text: "", stage: false });
+      if (spans.length === 0) spans.push({ text: "", stage: false, bold: false });
       return spans;
     });
 }

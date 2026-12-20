@@ -287,7 +287,7 @@ export function renderChat(root, user, roomId) {
       const who = resolveSpeaker(segment, { senderIsMe, myName, partnerName });
       if (who === "narration") {
         group.append(
-          el("div", { class: "narration" }, renderLines(segment.text, false))
+          el("div", { class: "narration" }, renderLines(segment.text, true))
         );
         continue;
       }
@@ -347,9 +347,11 @@ export function renderChat(root, user, roomId) {
         "div",
         { class: isEmpty ? "msg-line msg-line-empty" : "msg-line" },
         spans.map((span) =>
-          span.stage
-            ? el("span", { class: "stage-direction", text: span.text })
-            : document.createTextNode(span.text)
+          span.bold
+            ? el("span", { class: "emphasis", text: span.text })
+            : span.stage
+              ? el("span", { class: "stage-direction", text: span.text })
+              : document.createTextNode(span.text)
         )
       );
     });

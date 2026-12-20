@@ -544,6 +544,11 @@ a.btn {
   color: var(--stage);
 }
 
+.emphasis {
+  font-weight: 700;
+  font-size: 1.15em;
+}
+
 .bubble-me .stage-direction {
   color: #c9c3ea;
 }
